@@ -5,6 +5,8 @@ namespace Ebess\AdvancedNovaMediaLibrary;
 use Illuminate\Support\Facades\Route;
 use Laravel\Nova\Nova;
 use Laravel\Nova\Events\ServingNova;
+use Laravel\Nova\Http\Middleware\Authenticate;
+use Laravel\Nova\Http\Middleware\Authorize;
 use Illuminate\Support\ServiceProvider;
 
 class AdvancedNovaMediaLibraryServiceProvider extends ServiceProvider
@@ -30,7 +32,10 @@ class AdvancedNovaMediaLibraryServiceProvider extends ServiceProvider
     {
         if ($this->app->routesAreCached()) return;
 
-        Route::middleware(['nova'])
+        // The `nova` group holds no authentication since Nova 4. Authenticate
+        // and Authorize (the `viewNova` gate) are added explicitly, so the
+        // routes do not depend on the `nova.api_middleware` config of a project.
+        Route::middleware(['nova', Authenticate::class, Authorize::class])
             ->namespace('Ebess\AdvancedNovaMediaLibrary\Http\Controllers')
             ->prefix('nova-vendor/ebess/advanced-nova-media-library')
             ->group(__DIR__ . '/../routes/api.php');
